@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<meta name="robots" content="noindex">
+<title>Siteni düzenle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and kind: a customer fills in their gift
+   IDEA the backstage of the love site, same night palette, plain working cards
+   PICTURE the live link card at the top, then one card per part of the site
+   COLOUR night #0f0b2e ground, card #1b1442, rose #ff4f8b actions, gold #f3c97a notes
+   TYPE Cormorant Garamond italic headings + Montserrat text
+   LAYOUT one column of cards, max 640px; sticky save bar at the bottom */
+:root{color-scheme:dark;--bg:#0f0b2e;--card:#1b1442;--line:rgba(255,255,255,.14);--ink:#fff5f8;--mute:#cbbfe0;--rose:#ff4f8b;--gold:#f3c97a;--ok:#7be0a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip;padding:0 max(16px,env(safe-area-inset-left,0px)) 120px}
+.wrap{max-width:640px;margin:0 auto}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;line-height:1.1}
+h1{margin:28px 0 4px;font-size:clamp(34px,9vw,44px)}
+h2{margin:0 0 12px;font-size:28px}
+.mute{color:var(--mute);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 5px}
+input,textarea{width:100%;font:16px Montserrat,sans-serif;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea{min-height:160px;resize:vertical}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font:600 15px Montserrat,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--rose);border-color:var(--rose)}
+.btn.gold{border-color:rgba(243,201,122,.6);color:var(--gold)}
+.btn:disabled{opacity:.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hidden{display:none!important}
+.link{display:block;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:14px;overflow-wrap:anywhere;color:var(--gold)}
+.file input{display:none}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .2s}
+.bgprev{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0b1033 center/cover;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ph{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ph .im{aspect-ratio:4/5;background:rgba(255,255,255,.06)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph input{border:0;border-radius:0;border-top:1px solid var(--line);font-size:15px;padding:10px}
+.ph .acts{display:flex;border-top:1px solid var(--line)}
+.ph .acts button{flex:1;min-height:42px;border:0;background:none;color:var(--mute);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.ph .acts button+button{border-left:1px solid var(--line)}
+.ph .acts .del{color:#ff9cbd}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));background:rgba(12,8,36,.96);border-top:1px solid var(--line)}
+.save span{font-size:13px;color:var(--gold)}
+#toast{position:fixed;z-index:50;left:50%;top:16px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#fff;color:#3b1330;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.err{color:#ff9cbd;font-size:14px;min-height:20px;margin:8px 0 0}
+.login{max-width:420px;margin:12vh auto 0}
+.heart{width:46px;height:46px;color:var(--rose)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="vLoad" class="login"><p class="mute">Yükleniyor...</p></section>
+
+<section id="vLogin" class="login hidden">
+  <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.8-9.1C.6 8.4 2.6 4.5 6.3 4.1c2.1-.2 3.9 1 5.7 3 1.8-2 3.6-3.2 5.7-3 3.7.4 5.7 4.3 4.1 7.8C19.5 16.4 12 21 12 21z"/></svg>
+  <h1 class="serif">Siteni düzenle</h1>
+  <p class="mute">Sana gönderilen site kodu ve şifreyle giriş yap.</p>
+  <form id="fLogin" class="card">
+    <label for="lCode">Site kodu</label><input id="lCode" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="lPass">Şifre</label><input id="lPass" type="password" autocomplete="current-password">
+    <p class="err" id="lErr"></p>
+    <div class="btns"><button class="btn pri" type="submit">Giriş yap</button></div>
+  </form>
+</section>
+
+<section id="vApp" class="hidden">
+  <h1 class="serif" id="hi">Siteni düzenle</h1>
+  <p class="mute" id="exp"></p>
+
+  <div class="card">
+    <h2 class="serif">Siten hazır</h2>
+    <a class="link" id="siteUrl" href="#" target="_blank" rel="noopener"></a>
+    <div class="btns">
+      <a class="btn pri" id="openSite" href="#" target="_blank" rel="noopener">Siteyi aç</a>
+      <button class="btn" id="copyLink" type="button">Linki kopyala</button>
+      <a class="btn gold" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+    </div>
+    <p class="mute" style="margin-top:12px">Düzenlemeleri bitirince linki sevgiline gönder. Sonradan yaptığın değişiklikler de siteye yansır.</p>
+  </div>
+
+  <form id="fText">
+  <div class="card">
+    <h2 class="serif">Açılış ekranı</h2>
+    <label for="iT">Başlık</label><input id="iT" maxlength="40">
+    <label for="iQ">Soru</label><input id="iQ" maxlength="40">
+    <label for="iY">Evet butonu</label><input id="iY" maxlength="16">
+    <label for="iN">Hayır butonu</label><input id="iN" maxlength="16">
+  </div>
+  <div class="card">
+    <h2 class="serif">İsimler ve tarih</h2>
+    <label for="a">Senin adın ya da onun adı (soldaki)</label><input id="a" maxlength="20">
+    <label for="b">Diğer isim (sağdaki)</label><input id="b" maxlength="20">
+    <label for="start">Tanıştığınız ya da başladığınız tarih ve saat</label><input id="start" type="datetime-local">
+    <label for="hello">İsimlerin üstündeki yazı</label><input id="hello" maxlength="50">
+  </div>
+  <div class="card" id="cLetter">
+    <h2 class="serif">Mektup</h2>
+    <label for="letter">Mektubun</label><textarea id="letter" maxlength="2000"></textarea>
+    <label for="sign">İmza</label><input id="sign" maxlength="30">
+  </div>
+  <div class="card">
+    <h2 class="serif">Kapanış</h2>
+    <label for="fin">Büyük yazı</label><input id="fin" maxlength="30">
+    <label for="fin2">Alt yazı</label><input id="fin2" maxlength="60">
+  </div>
+  </form>
+
+  <div class="card">
+    <h2 class="serif">Arka plan fotoğrafı</h2>
+    <div class="bgprev" id="bgPrev"></div>
+    <div class="btns">
+      <label class="btn pri file" style="margin:0">Fotoğraf seç<input id="bgFile" type="file" accept="image/*"></label>
+      <button class="btn" id="bgDel" type="button">Kaldır</button>
+    </div>
+  </div>
+
+  <div class="card" id="cSong">
+    <h2 class="serif">Şarkı</h2>
+    <p class="mute" id="songState"></p>
+    <label for="songName">Ekranda yazacak isim</label><input id="songName" maxlength="50" placeholder="Şarkı adı · Sanatçı">
+    <div class="btns">
+      <label class="btn pri file" style="margin:0">Şarkı dosyası seç (mp3)<input id="songFile" type="file" accept="audio/*"></label>
+      <button class="btn" id="songDel" type="button">Şarkıyı kaldır</button>
+    </div>
+    <div class="bar hidden" id="songBar"><i></i></div>
+    <p class="mute" style="margin-top:10px">En fazla 7 MB. Şarkı yüklenmezse sitede hafif bir müzik kutusu melodisi çalar.</p>
+  </div>
+
+  <div class="card" id="cAlbum">
+    <h2 class="serif">Anı albümü</h2>
+    <p class="mute" id="pCount"></p>
+    <div class="btns"><label class="btn pri file" style="margin:0">+ Fotoğraf ekle<input id="addFile" type="file" accept="image/*" multiple></label></div>
+    <div class="bar hidden" id="phBar"><i></i></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="btns" style="justify-content:center;margin:24px 0"><button class="btn" id="logout" type="button">Çıkış yap</button></div>
+</section>
+</div>
+
+<div class="save hidden" id="saveBar"><span id="dirty"></span><button class="btn pri" id="saveBtn" type="button">Kaydet</button></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { db, auth, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, increment,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged, $, esc, emailOf, siteLink, compressImage, fileToBase64,
+  SONG_CHUNK, SONG_MAX_BYTES, deleteAll, ADMIN_UID, uid, trDate, cacheGet, cachePut } from "./ortak.js";
+
+const TEXT=['iT','iQ','iY','iN','a','b','start','hello','letter','sign','fin','fin2'];
+const D={iT:'Sana bir sürprizim var',iQ:'Hazır mısın?',iY:'Evet',iN:'Hayır',hello:'Sevgilim, bu site senin için',fin:'Seni seviyorum',fin2:'Bugün, yarın ve her gün.'};
+let code=(new URLSearchParams(location.search).get('c')||'').toLowerCase().trim();
+let S=null,ref=null,isAdmin=false,busy=0,dirty=false,photos=[];
+let tT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)};
+const show=v=>{for(const x of ['vLoad','vLogin','vApp'])$(x).classList.toggle('hidden',x!==v);$('saveBar').classList.toggle('hidden',v!=='vApp')};
+addEventListener('beforeunload',e=>{if(busy||dirty){e.preventDefault();e.returnValue=''}});
+
+$('lCode').value=code;
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';
+ const c=$('lCode').value.toLowerCase().trim(),p=$('lPass').value;if(!c||!p){$('lErr').textContent='Kod ve şifreyi yaz.';return}
+ try{code=c;await signInWithEmailAndPassword(auth,emailOf(c),p)}catch(err){$('lErr').textContent='Kod ya da şifre hatalı.'}});
+$('logout').addEventListener('click',async()=>{if(dirty&&!confirmLeave())return;await signOut(auth)});
+const confirmLeave=()=>{toast('Önce değişiklikleri kaydet');return false};
+
+onAuthStateChanged(auth,async u=>{
+ if(!u){show('vLogin');return}
+ isAdmin=u.uid===ADMIN_UID;
+ if(!isAdmin)code=(u.email||'').split('@')[0];
+ if(!code){show('vLogin');$('lErr').textContent='Site kodu bulunamadı.';return}
+ history.replaceState(null,'',location.pathname+'?c='+encodeURIComponent(code));
+ show('vLoad');
+ try{ref=doc(db,'couples',code);const s=await getDoc(ref);if(!s.exists())throw new Error('yok');S=s.data()}
+ catch(e){show('vLogin');$('lErr').textContent='Bu site bulunamadı ya da erişim izni yok.';return}
+ if(!isAdmin&&S.owner!==u.uid){show('vLogin');$('lErr').textContent='Bu site bu hesaba ait değil.';return}
+ fill();show('vApp');loadBg();loadPhotos();
+});
+
+const fill=()=>{
+ $('hi').textContent=`Merhaba, ${S.a||''} & ${S.b||''}`;
+ const exp=S.expires&&S.expires.toDate?S.expires.toDate():null;
+ $('exp').textContent=exp?(exp<new Date()?'Sitenin süresi doldu. Yenilemek için bize yaz.':`Siten ${trDate(exp)} tarihine kadar yayında.`):'';
+ const url=siteLink(code);$('siteUrl').textContent=url;$('siteUrl').href=url;$('openSite').href=url;
+ $('waLink').href='https://wa.me/?text='+encodeURIComponent('Sana bir sürprizim var 💌 '+url);
+ for(const k of TEXT)$(k).value=S[k]??D[k]??'';
+ $('cLetter').classList.toggle('hidden',S.letterOn===false);
+ $('cSong').classList.toggle('hidden',S.music===false);
+ $('cAlbum').classList.toggle('hidden',S.albumOn===false);
+ $('songName').value=S.songName||'';
+ $('songState').textContent=S.songChunks>0?'Yüklü şarkı: '+(S.songName||'Bizim şarkımız'):'Henüz şarkı yüklenmedi.';
+ setDirty(false);
+};
+const setDirty=v=>{dirty=v;$('dirty').textContent=v?'Kaydedilmemiş değişiklik var':'';};
+$('fText').addEventListener('input',()=>setDirty(true));
+$('copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(siteLink(code));toast('Link kopyalandı')}catch(e){toast('Kopyalanamadı, linki basılı tutup kopyala')}});
+
+$('saveBtn').addEventListener('click',async()=>{const b=$('saveBtn');b.disabled=true;
+ const up={};for(const k of TEXT)up[k]=k==='letter'?$(k).value:$(k).value.trim();
+ const nm=$('songName').value.trim();if(S.music!==false&&nm!==(S.songName||''))up.songName=nm;
+ up.v=(S.v||1)+1;
+ try{await updateDoc(ref,up);Object.assign(S,up);setDirty(false);toast('Kaydedildi')}catch(e){toast('Kaydedilemedi: '+(e.code||'hata'))}
+ b.disabled=false});
+$('songName').addEventListener('input',()=>setDirty(true));
+
+/* background */
+const loadBg=async()=>{const p=$('bgPrev');if(!S.bgV){p.style.backgroundImage='';p.textContent='';return}
+ const k='bg_'+code+'_'+S.bgV;let u=await cacheGet(k);
+ if(!u){try{const s=await getDoc(doc(db,'couples',code,'bg','main'));if(s.exists()){u=s.data().img;cachePut(k,u)}}catch(e){}}
+ if(u)p.style.backgroundImage=`url("${u}")`};
+$('bgFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;busy++;toast('Arka plan yükleniyor...');
+ try{const img=await compressImage(f,1600,880000);await setDoc(doc(db,'couples',code,'bg','main'),{img});const v=uid(6);await updateDoc(ref,{bgV:v});S.bgV=v;cachePut('bg_'+code+'_'+v,img);loadBg();toast('Arka plan güncellendi')}
+ catch(err){toast('Yüklenemedi: '+(err.message||'hata'))}busy--});
+$('bgDel').addEventListener('click',async()=>{if(!S.bgV)return;try{await updateDoc(ref,{bgV:''});await deleteDoc(doc(db,'couples',code,'bg','main'));S.bgV='';loadBg();toast('Arka plan kaldırıldı')}catch(e){toast('Kaldırılamadı')}});
+
+/* song: split into pieces, each piece one document */
+const bar=(id,p)=>{const b=$(id);b.classList.toggle('hidden',p===null);if(p!==null)b.firstElementChild.style.width=Math.round(p*100)+'%'};
+$('songFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>SONG_MAX_BYTES){toast('Dosya 7 MB\'dan büyük, daha küçük bir mp3 seç');return}
+ busy++;bar('songBar',0);$('songState').textContent='Şarkı yükleniyor, sayfayı kapatma...';
+ try{const b64=await fileToBase64(f);const n=Math.ceil(b64.length/SONG_CHUNK);
+  await updateDoc(ref,{songChunks:0});await deleteAll(['couples',code,'song']);
+  for(let i=0;i<n;i++){await setDoc(doc(db,'couples',code,'song',String(i)),{i,d:b64.slice(i*SONG_CHUNK,(i+1)*SONG_CHUNK)});bar('songBar',(i+1)/n)}
+  const name=$('songName').value.trim()||f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+  const up={songChunks:n,songType:f.type||'audio/mpeg',songV:uid(6),songName:name};await updateDoc(ref,up);Object.assign(S,up);
+  $('songName').value=name;$('songState').textContent='Yüklü şarkı: '+name;toast('Şarkı yüklendi')}
+ catch(err){$('songState').textContent='Şarkı yüklenemedi, tekrar dene.';toast('Hata: '+(err.code||err.message||''))}
+ bar('songBar',null);busy--});
+$('songDel').addEventListener('click',async()=>{if(!(S.songChunks>0))return;busy++;
+ try{await updateDoc(ref,{songChunks:0,songName:''});await deleteAll(['couples',code,'song']);S.songChunks=0;S.songName='';$('songName').value='';$('songState').textContent='Henüz şarkı yüklenmedi.';toast('Şarkı kaldırıldı')}
+ catch(e){toast('Kaldırılamadı')}busy--});
+
+/* album */
+const max=()=>S.maxPhotos||30;
+const countTxt=()=>{$('pCount').textContent=`${photos.length} / ${max()} fotoğraf. Yazıyı değiştirip başka yere dokununca kaydedilir.`};
+const imgObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){imgObs.unobserve(en.target);loadThumb(en.target)}},{rootMargin:'400px 0px'});
+const loadThumb=async el=>{const id=el.dataset.id,k='img_'+code+'_'+id;let u=await cacheGet(k);
+ if(!u){try{const s=await getDoc(doc(db,'couples',code,'imgs',id));if(!s.exists())return;u=s.data().img;cachePut(k,u)}catch(e){return}}
+ el.innerHTML=`<img src="${u}" alt="">`};
+const renderGrid=()=>{countTxt();
+ $('grid').innerHTML=photos.map((p,i)=>`<div class="ph"><div class="im" data-id="${esc(p.id)}"></div><input value="${esc(p.cap)}" data-cap="${i}" maxlength="40" placeholder="Fotoğraf yazısı" aria-label="Fotoğraf yazısı"><div class="acts"><button type="button" data-mv="${i}" data-d="-1" aria-label="Öne al">◀</button><button type="button" data-mv="${i}" data-d="1" aria-label="Geri al">▶</button><button type="button" class="del" data-del="${i}">Sil</button></div></div>`).join('');
+ for(const el of document.querySelectorAll('.im[data-id]'))imgObs.observe(el)};
+const loadPhotos=async()=>{if(S.albumOn===false)return;
+ try{const s=await getDocs(query(collection(db,'couples',code,'photos'),orderBy('order')));photos=s.docs.map(d=>({id:d.id,cap:d.data().cap||'',order:d.data().order||0}))}catch(e){photos=[]}
+ renderGrid()};
+$('addFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ const room=max()-photos.length;if(room<=0){toast('Fotoğraf sınırına ulaştın');return}
+ const list=fs.slice(0,room);if(fs.length>room)toast(`Sadece ${room} fotoğraf daha ekleyebilirsin`);
+ busy++;bar('phBar',0);let n=0;
+ for(const f of list){try{const img=await compressImage(f);const id=uid(10);
+   await setDoc(doc(db,'couples',code,'imgs',id),{img});
+   const order=Date.now();await setDoc(doc(db,'couples',code,'photos',id),{cap:'',order});
+   await updateDoc(ref,{photoCount:increment(1)});cachePut('img_'+code+'_'+id,img);
+   photos.push({id,cap:'',order});n++;renderGrid()}catch(err){toast('Bir fotoğraf yüklenemedi')}
+  bar('phBar',(list.indexOf(f)+1)/list.length)}
+ bar('phBar',null);busy--;if(n)toast(n+' fotoğraf eklendi')});
+$('grid').addEventListener('change',async e=>{const t=e.target;if(t.dataset.cap===undefined)return;const p=photos[+t.dataset.cap];const cap=t.value.trim();if(cap===p.cap)return;
+ try{await updateDoc(doc(db,'couples',code,'photos',p.id),{cap});p.cap=cap;toast('Yazı kaydedildi')}catch(err){toast('Kaydedilemedi')}});
+$('grid').addEventListener('click',async e=>{const del=e.target.closest('[data-del]'),mv=e.target.closest('[data-mv]');
+ if(del){const i=+del.dataset.del,p=photos[i];if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Emin misin?';setTimeout(()=>{if(del.isConnected){del.dataset.sure='';del.textContent='Sil'}},3000);return}
+  busy++;try{await deleteDoc(doc(db,'couples',code,'photos',p.id));await deleteDoc(doc(db,'couples',code,'imgs',p.id));await updateDoc(ref,{photoCount:increment(-1)});photos.splice(i,1);renderGrid();toast('Silindi')}catch(err){toast('Silinemedi')}busy--}
+ if(mv){const i=+mv.dataset.mv,j=i+(+mv.dataset.d);if(j<0||j>=photos.length)return;const a=photos[i],b=photos[j];
+  if(a.order===b.order)b.order+=1;
+  try{await updateDoc(doc(db,'couples',code,'photos',a.id),{order:b.order});await updateDoc(doc(db,'couples',code,'photos',b.id),{order:a.order});const t=a.order;a.order=b.order;b.order=t;photos[i]=b;photos[j]=a;renderGrid()}catch(err){toast('Taşınamadı')}}});
+</script>
+</body>
+</html>
